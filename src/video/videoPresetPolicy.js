@@ -51,8 +51,8 @@ export function shouldUseRelocatedReviewPreset(detection, metadata = null) {
 export function getRelocatedReviewPresetConfig() {
     return {
         id: 'relocated-review',
-        label: 'AI 自动处理',
-        description: '自动检测水印位置并使用 AI 模型清理，无需手动调参。',
+        label: 'AI Automatic Processing',
+        description: 'Automatically detects watermark position and uses AI model for cleanup, no manual tuning needed.',
         alphaGain: DEFAULT_AUTO_ALPHA_GAIN,
         adaptiveAlpha: false,
         highQualityCleanup: DEFAULT_HIGH_QUALITY_CLEANUP,
@@ -68,8 +68,8 @@ export function getRelocatedReviewPresetConfig() {
 export function getStandardAutoPresetConfig() {
     return {
         id: 'standard-auto',
-        label: 'AI 自动处理',
-        description: '默认使用本地 AI 模型处理右下角 Gemini/Veo 水印。',
+        label: 'AI Automatic Processing',
+        description: 'Uses local AI model to process bottom-right Gemini/Veo watermark by default.',
         alphaGain: DEFAULT_AUTO_ALPHA_GAIN,
         adaptiveAlpha: false,
         highQualityCleanup: DEFAULT_HIGH_QUALITY_CLEANUP,
@@ -78,7 +78,7 @@ export function getStandardAutoPresetConfig() {
         residualCleanupStrength: DEFAULT_AUTO_AI_RESIDUAL_CLEANUP_STRENGTH,
         sampleCount: DEFAULT_AUTO_SAMPLE_COUNT,
         videoBitrateMbps: '',
-        allowLowConfidence: false
+        allowLowConfidence: true
     };
 }
 

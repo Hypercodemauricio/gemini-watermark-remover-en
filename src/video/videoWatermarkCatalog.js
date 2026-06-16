@@ -93,6 +93,35 @@ function getExplicitCandidates(width, height) {
             .filter(isCandidateInBounds);
     }
 
+    if (width === 1080 && height === 1920) {
+        return [
+            {
+                id: 'veo-1080x1920-standard',
+                label: '1080x1920 portrait standard, 72px, margin 108',
+                size: 72,
+                marginRight: 108,
+                marginBottom: 108
+            },
+            {
+                id: 'veo-1080x1920-inset',
+                label: '1080x1920 portrait inset, 72px, margin 144',
+                size: 72,
+                marginRight: 144,
+                marginBottom: 144
+            },
+            {
+                id: 'veo-1080x1920-compact',
+                label: '1080x1920 portrait compact, 72px, margin 64',
+                size: 72,
+                marginRight: 64,
+                marginBottom: 64
+            }
+        ].map((candidate) => withVideoBounds(buildCandidate(candidate, width, height, 1, {
+            referenceSize: false,
+            scaledFromReference: false
+        }), width, height)).filter(isCandidateInBounds);
+    }
+
     if (width === 1280 && height === 720) {
         return [
             {

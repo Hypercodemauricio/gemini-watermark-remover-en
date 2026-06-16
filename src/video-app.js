@@ -132,7 +132,7 @@ async function loadAllenkFdncnnRuntime() {
         allenkFdncnnRuntimePromise = (async () => {
             const response = await fetch(ALLENK_FDNCNN_MODEL_URL);
             if (!response.ok) {
-                throw new Error(`无法加载 AI 模型：${response.status}`);
+                throw new Error(`Failed to load AI model: ${response.status}`);
             }
             const modelBytes = new Uint8Array(await response.arrayBuffer());
             if (navigator.gpu && window.__gwrDisableWebGpuDenoise !== true) {
@@ -142,7 +142,7 @@ async function loadAllenkFdncnnRuntime() {
                         console.warn('WebGPU AI runtime skipped:', preflight.reason);
                         throw new Error(preflight.reason);
                     }
-                    setStatus('正在启用 WebGPU AI 去水印...');
+                    setStatus('Enabling WebGPU AI watermark removal...');
                     const webgpuOrt = await import('onnxruntime-web/webgpu');
                     return await createAllenkFdncnnOnnxRuntime({
                         ort: webgpuOrt,
@@ -176,7 +176,7 @@ async function resolveExportDenoiseRuntime(denoiseBackend) {
     if (denoiseBackend !== VIDEO_DENOISE_BACKENDS.ALLENK_FDNCNN_BROWSER_SPIKE) {
         return null;
     }
-    setStatus('正在加载 AI FDnCNN ONNX 模型，首次加载会稍慢...');
+    setStatus('Loading AI FDnCNN ONNX model, first load may be slow...');
     return loadAllenkFdncnnRuntime();
 }
 
@@ -198,12 +198,12 @@ function setProgress(progress, label) {
 }
 
 function formatSeconds(value) {
-    if (!Number.isFinite(value)) return '未知';
+    if (!Number.isFinite(value)) return 'Unknown';
     return `${value.toFixed(2)}s`;
 }
 
 function formatBitrate(value) {
-    if (!Number.isFinite(value)) return '未知';
+    if (!Number.isFinite(value)) return 'Unknown';
     return `${(value / 1000 / 1000).toFixed(2)} Mbps`;
 }
 
@@ -239,7 +239,7 @@ function updatePlaybackControls() {
     els.playPauseBtn.disabled = !canPlay;
     els.scrubber.disabled = !canPlay;
     els.playPauseBtn.dataset.playing = els.originalVideo.paused ? 'false' : 'true';
-    els.playPauseBtn.setAttribute('aria-label', els.originalVideo.paused ? '播放' : '暂停');
+    els.playPauseBtn.setAttribute('aria-label', els.originalVideo.paused ? 'Play' : 'Pause');
 
     const duration = Number.isFinite(els.originalVideo.duration) ? els.originalVideo.duration : 0;
     const currentTime = Number.isFinite(els.originalVideo.currentTime) ? els.originalVideo.currentTime : 0;
@@ -284,7 +284,7 @@ async function playComparison() {
         }
     } catch (error) {
         console.warn('original video play failed:', error);
-        setStatus('浏览器阻止了播放，请再点一次播放按钮。', 'warn');
+        setStatus('Browser blocked playback, please click play again.', 'warn');
     } finally {
         updatePlaybackControls();
     }
@@ -317,8 +317,8 @@ function renderAutoPresetSummary(preset = null) {
     if (!els.autoPresetSummary) return;
     if (!preset) {
         els.autoPresetSummary.innerHTML = `
-            <strong>AI 自动处理</strong>
-            <span>选择视频后自动检测水印，导出时使用本地 AI 模型清理。</span>
+            <strong>AI Automatic Processing</strong>
+            <span>Automatically detects watermarks after selecting video, uses local AI model for cleanup on export.</span>
         `;
         return;
     }
@@ -331,36 +331,36 @@ function renderAutoPresetSummary(preset = null) {
 
 function renderMetadata(metadata) {
     if (!metadata) {
-        els.metadata.innerHTML = '<p class="muted">等待载入视频</p>';
+        els.metadata.innerHTML = '<p class="muted">Waiting for video</p>';
         return;
     }
     const reference = isReferenceGeminiVideoSize(metadata.width, metadata.height);
     els.metadata.innerHTML = `
         <dl>
-            <div><dt>尺寸</dt><dd>${metadata.width} x ${metadata.height}</dd></div>
-            <div><dt>时长</dt><dd>${formatSeconds(metadata.duration)}</dd></div>
-            <div><dt>帧率</dt><dd>${metadata.frameRate.toFixed(2)} fps</dd></div>
-            <div><dt>视频码率</dt><dd>${formatBitrate(metadata.averageBitrate)}</dd></div>
-            <div><dt>水印规格</dt><dd>${reference ? '1920x1080 已确认' : '比例推断，实验性'}</dd></div>
+            <div><dt>Size</dt><dd>${metadata.width} x ${metadata.height}</dd></div>
+            <div><dt>Duration</dt><dd>${formatSeconds(metadata.duration)}</dd></div>
+            <div><dt>Frame Rate</dt><dd>${metadata.frameRate.toFixed(2)} fps</dd></div>
+            <div><dt>Video Bitrate</dt><dd>${formatBitrate(metadata.averageBitrate)}</dd></div>
+            <div><dt>Watermark Spec</dt><dd>${reference ? '1920x1080 confirmed' : 'Ratio inferred, experimental'}</dd></div>
         </dl>
     `;
 }
 
 function renderDetection(detection) {
     if (!detection) {
-        els.detection.innerHTML = '<p class="muted">先检测或直接导出</p>';
+        els.detection.innerHTML = '<p class="muted">Detect first or export directly</p>';
         return;
     }
 
     const best = detection.summary.best;
     els.detection.innerHTML = `
         <dl>
-            <div><dt>候选</dt><dd>${best.label}</dd></div>
-            <div><dt>位置</dt><dd>${detection.position.x}, ${detection.position.y}</dd></div>
-            <div><dt>大小</dt><dd>${detection.position.width} x ${detection.position.height}</dd></div>
-            <div><dt>均值分数</dt><dd>${best.meanConfidence.toFixed(3)}</dd></div>
-            <div><dt>投票</dt><dd>${best.votes}/${detection.summary.frameCount}</dd></div>
-            <div><dt>状态</dt><dd>${detection.isConfident ? '可导出' : '低置信'}</dd></div>
+            <div><dt>Candidate</dt><dd>${best.label}</dd></div>
+            <div><dt>Position</dt><dd>${detection.position.x}, ${detection.position.y}</dd></div>
+            <div><dt>Size</dt><dd>${detection.position.width} x ${detection.position.height}</dd></div>
+            <div><dt>Mean Score</dt><dd>${best.meanConfidence.toFixed(3)}</dd></div>
+            <div><dt>Votes</dt><dd>${best.votes}/${detection.summary.frameCount}</dd></div>
+            <div><dt>Status</dt><dd>${detection.isConfident ? 'Ready to export' : 'Low confidence'}</dd></div>
         </dl>
     `;
 }
@@ -379,7 +379,7 @@ async function setFile(file) {
         return;
     }
     if (fileKind !== 'video') {
-        setStatus('请选择图片或视频文件。视频会在本页处理，图片会回到单图对比页。', 'warn');
+        setStatus('Please select an image or video file. Videos are processed on this page, images go to the single image comparison page.', 'warn');
         return;
     }
 
@@ -401,8 +401,8 @@ async function setFile(file) {
     updateCompareMode();
     renderMetadata(null);
     renderDetection(null);
-    setProgress(0, '准备就绪');
-    setStatus('正在读取视频元数据...');
+    setProgress(0, 'Ready');
+    setStatus('Reading video metadata...');
     updateButtons();
 
     try {
@@ -410,10 +410,10 @@ async function setFile(file) {
         state.metadata = metadata;
         renderMetadata(metadata);
         applyAutomaticPreset(null, metadata, { silent: true });
-        setStatus('视频已载入，点击导出即可使用 AI 去水印。');
+        setStatus('Video loaded. Click export to use AI watermark removal.');
     } catch (error) {
         console.error(error);
-        setStatus(error.message || '读取视频失败', 'error');
+        setStatus(error.message || 'Failed to read video', 'error');
     } finally {
         updateButtons();
     }
@@ -421,12 +421,12 @@ async function setFile(file) {
 
 async function routeImageFile(file) {
     try {
-        setStatus('正在进入图片调试流程...');
+        setStatus('Entering image debug flow...');
         await saveDebugFileHandoff(file, 'image');
         window.location.assign('./dev-preview.html?fileHandoff=1');
     } catch (error) {
         console.error(error);
-        setStatus(error.message || '无法进入图片调试流程，请打开单图页后重新选择文件。', 'warn');
+        setStatus(error.message || 'Unable to enter image debug flow. Please open the single image page and re-select the file.', 'warn');
     }
 }
 
@@ -461,8 +461,8 @@ async function runDetection() {
     const jobId = ++state.jobId;
     state.running = true;
     updateButtons();
-    setProgress(0.05, '检测中');
-    setStatus('正在抽帧检测右下角水印...');
+    setProgress(0.05, 'Detecting');
+    setStatus('Sampling frames to detect bottom-right watermark...');
 
     try {
         const result = await detectGeminiVideoWatermark(state.file, {
@@ -474,17 +474,17 @@ async function runDetection() {
         state.detection = result.detection;
         renderMetadata(result.metadata);
         renderDetection(result.detection);
-        setProgress(1, result.detection.isConfident ? '检测完成' : '低置信');
+        setProgress(1, result.detection.isConfident ? 'Detection complete' : 'Low confidence');
         const preset = applyAutomaticPreset(result.detection, result.metadata, { silent: true });
         if (preset.id === 'relocated-review') {
-            setStatus('检测完成，导出时会使用 AI 去水印。', result.detection.isConfident ? 'success' : 'warn');
+            setStatus('Detection complete. AI watermark removal will be used on export.', result.detection.isConfident ? 'success' : 'warn');
         } else {
-            setStatus(result.detection.isConfident ? '检测完成，导出时会使用 AI 去水印。' : '检测置信度偏低，仍可尝试 AI 导出。', result.detection.isConfident ? 'success' : 'warn');
+            setStatus(result.detection.isConfident ? 'Detection complete. AI watermark removal will be used on export.' : 'Low detection confidence, you can still try AI export.', result.detection.isConfident ? 'success' : 'warn');
         }
     } catch (error) {
         console.error(error);
-        setStatus(error.message || '检测失败', 'error');
-        setProgress(0, '检测失败');
+        setStatus(error.message || 'Detection failed', 'error');
+        setProgress(0, 'Detection failed');
     } finally {
         state.running = false;
         updateButtons();
@@ -496,14 +496,14 @@ async function runExport() {
     const jobId = ++state.jobId;
     state.running = true;
     updateButtons();
-    setProgress(0, '开始');
-    setStatus('正在本地逐帧处理，页面保持打开即可。');
+    setProgress(0, 'Starting');
+    setStatus('Processing locally frame by frame. Keep this page open.');
 
     try {
         let detectionPayload = state.detection ? { metadata: state.metadata, detection: state.detection } : null;
         if (!detectionPayload) {
-            setProgress(0.04, '检测中');
-            setStatus('正在检测水印候选...');
+            setProgress(0.04, 'Detecting');
+            setStatus('Detecting watermark candidates...');
             const detected = await detectGeminiVideoWatermark(state.file, {
                 ...getDebugAlphaOptions(),
                 sampleCount: Number(els.sampleCount.value) || DEFAULT_SAMPLE_COUNT
@@ -554,13 +554,13 @@ async function runExport() {
                     renderDetection(detection);
                 }
                 if (phase === 'detect') {
-                    setProgress(progress * 0.12, progress >= 1 ? '检测完成' : '检测中');
+                    setProgress(progress * 0.12, progress >= 1 ? 'Detection complete' : 'Detecting');
                 } else if (phase === 'export') {
                     const exportProgress = 0.12 + progress * 0.88;
-                    const frames = Number.isFinite(processedFrames) ? `${processedFrames} 帧` : '处理中';
+                    const frames = Number.isFinite(processedFrames) ? `${processedFrames} frames` : 'Processing';
                     const aiNote = '';
-                    setProgress(exportProgress, `导出中 ${frames}`);
-                    setStatus(`正在导出视频，已处理 ${frames}${aiNote}。`);
+                    setProgress(exportProgress, `Exporting ${frames}`);
+                    setStatus(`Exporting video, processed ${frames}${aiNote}.`);
                 }
             }
         });
@@ -575,18 +575,18 @@ async function runExport() {
         syncProcessedToOriginal({ force: true });
         els.downloadBtn.href = state.processedUrl;
         els.downloadBtn.download = `${state.file.name.replace(/\.[^.]+$/, '')}_gwr_video_mvp.mp4`;
-        setProgress(1, '完成');
+        setProgress(1, 'Done');
         const audioNote = result.audioCopied
-            ? `音频已保留：${result.audioCodec || 'unknown'}，${result.audioPacketCount || 0} packets。`
-            : `音频未保留：${result.audioSkipReason || 'unknown'}。`;
+            ? `Audio preserved: ${result.audioCodec || 'unknown'}, ${result.audioPacketCount || 0} packets.`
+            : `Audio not preserved: ${result.audioSkipReason || 'unknown'}.`;
         const cleanupNote = result.denoiseBackend === VIDEO_DENOISE_BACKENDS.ALLENK_FDNCNN_BROWSER_SPIKE
-            ? 'AI 去水印已完成'
-            : '去水印已完成';
+            ? 'AI watermark removal complete'
+            : 'Watermark removal complete';
         const aiNote = '';
-        setStatus(`${cleanupNote}，已处理 ${result.processedFrames} 帧。${audioNote}`, 'success');
+        setStatus(`${cleanupNote}, processed ${result.processedFrames} frames. ${audioNote}`, 'success');
     } catch (error) {
         console.error(error);
-        setStatus(error.message || '导出失败', 'error');
+        setStatus(error.message || 'Export failed', 'error');
     } finally {
         state.running = false;
         updateButtons();
@@ -612,7 +612,7 @@ function reset() {
     renderMetadata(null);
     renderDetection(null);
     renderAutoPresetSummary(null);
-    setProgress(0, '等待视频');
+    setProgress(0, 'Waiting for video');
     setStatus('');
     updateButtons();
 }
@@ -655,7 +655,7 @@ function applyAutomaticPreset(detection = state.detection, metadata = state.meta
     const preset = getAutomaticVideoPresetConfig(detection, metadata);
     applyPresetToControls(preset);
     if (!silent) {
-        setStatus(`已自动选择：${preset.label}。`, preset.allowLowConfidence ? 'warn' : 'success');
+        setStatus(`Auto-selected: ${preset.label}.`, preset.allowLowConfidence ? 'warn' : 'success');
     }
     return preset;
 }
@@ -681,7 +681,7 @@ function applyDebugControlOverrides() {
 function applyRelocatedReviewPreset() {
     const preset = getRelocatedReviewPresetConfig();
     applyPresetToControls(preset);
-    setStatus('已应用迁移锚点复核预设：匹配 Delta 0.25、12Mbps、允许低置信。此预设用于人工复核，不是默认策略。', 'warn');
+    setStatus('Applied relocated anchor review preset: Match Delta 0.25, 12Mbps, allow low confidence. This preset is for manual review, not the default strategy.', 'warn');
 }
 
 function setupEvents() {
@@ -770,7 +770,7 @@ async function consumePendingVideoHandoff() {
         window.history.replaceState(null, '', window.location.pathname);
     } catch (error) {
         console.warn('video handoff unavailable:', error);
-        setStatus(error.message || '读取视频暂存失败，请重新选择文件。', 'warn');
+        setStatus(error.message || 'Failed to read video handoff. Please re-select the file.', 'warn');
     }
 }
 
@@ -778,13 +778,13 @@ async function init() {
     applyPresetToControls(getAutomaticVideoPresetConfig());
 
     if (!('VideoDecoder' in window) || !('VideoEncoder' in window)) {
-        setStatus('当前浏览器缺少 WebCodecs，请使用新版 Chrome 或 Edge。', 'error');
+        setStatus('Your browser lacks WebCodecs support. Please use a recent version of Chrome or Edge.', 'error');
     }
 
     renderMetadata(null);
     renderDetection(null);
     updateCompareMode();
-    setProgress(0, '等待视频');
+    setProgress(0, 'Waiting for video');
     setupEvents();
     updateButtons();
     await consumePendingVideoHandoff();
